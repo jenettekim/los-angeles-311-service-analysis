@@ -76,12 +76,14 @@ Methodology changes are documented rather than silently replacing prior logic.
 
 ## Owner Harmonization Crosswalk
 
-Recommended public format:
-- publish a cleaned CSV version under `data/`;
-- use a stable filename such as `owner_harmonization_crosswalk.csv`;
-- preserve the approved mapping fields required by `la311_clean.py`.
+Public implementation:
+- the cleaned crosswalk is published under `data/owner_harmonization_crosswalk.csv`;
+- it preserves the approved mapping fields required by `la311_clean.py`;
+- the public cleaning script reads the CSV directly.
 
-Until that file is added, Owner harmonization remains an external dependency for a complete rebuild of the clean analytical dataset.
+This makes the Owner harmonization step reproducible from repository contents.
+
+The published CSV contains **134 joinable raw Owner labels**: 96 approved mappings/exact matches, 36 review-required labels, and 2 explicitly excluded nonproduction/unknown labels. The original workbook also documents a blank Owner case; that row is not emitted as a CSV join key because a blank/NULL value cannot participate in the exact raw-label join. Blank Owner records remain ineligible for longitudinal Owner comparison under the cleaning controls.
 
 ## Closure-Duration QA
 
