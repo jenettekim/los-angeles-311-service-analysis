@@ -1,8 +1,8 @@
-"""Create the cleaned analytical dataset and QA outputs for LA 311.
+"""Build Clean Analytical Dataset V1 for the Los Angeles MyLA311 portfolio project.
 
-Applies owner harmonization, temporal and geographic QA flags, closure
-duration calculations, eligibility rules, and audit outputs while
-preserving all source rows.
+The script applies field typing, geography QA, Owner harmonization, closure-duration
+controls, and closure-eligibility rules while preserving all source rows. The public
+Owner crosswalk is loaded from ``data/owner_harmonization_crosswalk.csv``.
 """
 
 from pathlib import Path
@@ -17,20 +17,13 @@ except ImportError:
     print("Run: python -m pip install duckdb")
     sys.exit(1)
 
-try:
-    from openpyxl import load_workbook
-except ImportError:
-    print("openpyxl is not installed.")
-    print("Run: python -m pip install openpyxl")
-    sys.exit(1)
-
 WORKING_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = WORKING_DIR.parent
 STAGING_DIR = WORKING_DIR / "Staging"
 CLEAN_DIR = WORKING_DIR / "Clean"
 
 STAGING_FILE = STAGING_DIR / "MyLA311_Combined_Staging_V1_2026-12-01.parquet"
-CROSSWALK_FILE = WORKING_DIR / "Los Angeles 311 Owner Harmonization Crosswalk 2026-11-28.xlsx"
+CROSSWALK_FILE = PROJECT_DIR / "data" / "owner_harmonization_crosswalk.csv"
 
 OUT_CLEAN = CLEAN_DIR / "MyLA311_Clean_Analytical_V1_2026-12-01.parquet"
 OUT_QA = CLEAN_DIR / "MyLA311_Clean_Analytical_V1_QA_2026-12-01.csv"
@@ -47,28 +40,35 @@ def blankish_sql(col: str) -> str:
     return f"({col} IS NULL OR trim({col}) = '')"
 
 def load_owner_crosswalk(con):
-    wb = load_workbook(CROSSWALK_FILE, read_only=True, data_only=True)
-    ws = wb["Crosswalk"]
-    ws.reset_dimensions()
+    """Load the public CSV Owner harmonization crosswalk into DuckDB."""
+    required = [
+        "Raw Owner Label",
+        "Standardized Owner",
+        "Classification",
+        "Mapping Status",
+        "Longitudinal Owner Analysis",
+    ]
 
-    header = None
     rows = []
-    for row in ws.iter_rows(values_only=True):
-        vals = list(row)
-        if vals and vals[0] == "Raw Owner Label":
-            header = vals
-            continue
-        if header is None or not vals or vals[0] is None:
-            continue
-        d = dict(zip(header, vals))
-        rows.append((
-            "" if d.get("Raw Owner Label") is None else str(d.get("Raw Owner Label")),
-            "" if d.get("Standardized Owner") is None else str(d.get("Standardized Owner")),
-            "" if d.get("Classification") is None else str(d.get("Classification")),
-            "" if d.get("Mapping Status") is None else str(d.get("Mapping Status")),
-            "" if d.get("Longitudinal Owner Analysis") is None else str(d.get("Longitudinal Owner Analysis")),
-        ))
-    wb.close()
+    with CROSSWALK_FILE.open("r", newline="", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        missing = [c for c in required if c not in (reader.fieldnames or [])]
+        if missing:
+            raise ValueError(
+                "Owner crosswalk is missing required columns: " + ", ".join(missing)
+            )
+
+        for d in reader:
+            raw = (d.get("Raw Owner Label") or "").strip()
+            if not raw:
+                continue
+            rows.append((
+                raw,
+                (d.get("Standardized Owner") or "").strip(),
+                (d.get("Classification") or "").strip(),
+                (d.get("Mapping Status") or "").strip(),
+                (d.get("Longitudinal Owner Analysis") or "").strip(),
+            ))
 
     con.execute("""
         CREATE TEMP TABLE owner_xwalk (
