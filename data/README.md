@@ -73,12 +73,12 @@ The cleaning step requires an Owner harmonization crosswalk.
 The original analytical build used:
 `Los Angeles 311 Owner Harmonization Crosswalk 2026-11-28.xlsx`
 
-For the public repository, the preferred reproducible format is:
+The public repository includes the reproducible CSV crosswalk:
 `owner_harmonization_crosswalk.csv`
 
-This file should be stored in `data/` and preserve the approved mapping fields required by `la311_clean.py`.
+It is stored in `data/` and preserves the approved mapping fields required by `la311_clean.py`. The public cleaning script reads this CSV directly, so the Owner harmonization step is now reproducible from repository contents.
 
-Until it is added, Owner harmonization remains the one external project dependency needed for a complete clean-data rebuild.
+The CSV contains **134 joinable raw Owner labels**. The original workbook also documents a blank Owner case, which is intentionally not represented as a CSV join key; blank/NULL Owner records remain excluded from longitudinal Owner comparison by the cleaning controls.
 
 ## Interpretation Note
 
