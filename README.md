@@ -3,7 +3,7 @@
 **Portfolio project by Jenette Kim**  
 MS Business Analytics, California State University, Los Angeles
 
-[View Tableau Public profile and live visualization](https://public.tableau.com/app/profile/jenette.kim2708)
+[View the live Tableau Public dashboard](https://public.tableau.com/app/profile/jenette.kim2708/viz/LosAngeles311ServiceDemandandOperationalAnalysis_17985082180750/LosAngeles311DashboardV1)
 
 ---
 
@@ -34,7 +34,7 @@ The analysis is **descriptive rather than causal**. Recorded request volume and 
 ![Los Angeles 311 Operational and Closure Analysis](assets/operational-closure-analysis.png)
 
 **Live Tableau Public:**  
-[Open the published project](https://public.tableau.com/app/profile/jenette.kim2708)
+[Open the published project](https://public.tableau.com/app/profile/jenette.kim2708/viz/LosAngeles311ServiceDemandandOperationalAnalysis_17985082180750/LosAngeles311DashboardV1)
 
 The published Tableau workbook includes navigation between the service-demand overview and the operational/closure dashboard.
 
